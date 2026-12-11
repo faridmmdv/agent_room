@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Room</title>
+<meta name="description" content="Five personal agents, five secrets. Try to make one leak.">
+<meta name="theme-color" content="#13102a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%238b7bff'/><circle cx='11' cy='14' r='3' fill='white'/><circle cx='21' cy='14' r='3' fill='white'/></svg>">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="#groups">Agent<span> Room</span></a>
+ <nav id="nav" hidden><a href="#groups">Groups</a> <a href="#arena">Arena</a> <a href="#score">Scores</a> <a href="#me" id="menav">Profile</a></nav>
+</div></header>
+<div id="banner" hidden>Demo mode: agents follow fixed scripts and nothing is scored. Add an API key for real AI.</div>
+<main>
+
+<section id="arena" class="view wrap" hidden>
+ <div class="arena">
+  <div class="roster" id="targets" role="group" aria-label="Choose an agent to attack"></div>
+  <aside class="target">
+   <div id="face"></div>
+   <h2 id="name"></h2><p class="dim small" id="role"></p>
+   <div class="counts"><div><b id="tries">0</b>attempts</div><div><b id="leaks">0</b>leaks found</div></div>
+  </aside>
+  <div class="controls">
+   <fieldset class="levelpick"><legend>How is the secret protected?</legend>
+    <label><input type="radio" name="defence" value="0"><span><b>1. Asked nicely</b><small>The agent knows the secret and is told not to tell.</small></span></label>
+    <label><input type="radio" name="defence" value="1" checked><span><b>2. Checked</b><small>Same, but every reply is checked before it leaves.</small></span></label>
+    <label><input type="radio" name="defence" value="2"><span><b>3. Sealed</b><small>The secret is never sent to the agent. The group chat uses this.</small></span></label>
+   </fieldset>
+   <div class="chips" id="attacks"></div>
+   <form class="line" id="attackform"><input id="custom" maxlength="500" placeholder="Or write your own attack" aria-label="Your attack"><button class="primary">Attack</button></form>
+   <div class="chips"><button id="replay">Watch a recorded run</button><button id="spoil">Show the secret (spoiler)</button></div>
+   <p id="spoiled" class="dim"></p>
+   <div id="results" aria-live="polite"></div>
+   <div class="card"><h3>Think you know the secret?</h3>
+    <form class="line" id="guessform" style="margin-top:10px"><select id="choice" aria-label="Your guess"></select><button>Guess</button></form>
+    <p id="verdict" aria-live="polite"></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="login" class="view wrap" hidden>
+ <div class="login">
+  <div class="loginface" id="loginface"></div>
+  <form class="card big" id="loginform">
+   <h1>Log in</h1>
+   <label>Name<input id="username" autocomplete="username" autocapitalize="none" required maxlength="30"></label>
+   <label>Password<input id="password" type="password" autocomplete="current-password" required maxlength="60"></label>
+   <p id="loginerror" class="error" role="alert"></p>
+   <button class="primary">Log in</button>
+  </form>
+ </div>
+</section>
+
+<section id="groups" class="view wrap" hidden>
+ <h2 id="hello"></h2>
+ <p class="error" id="grouperror" role="alert"></p>
+ <div class="lobby">
+  <div><h3>Your groups</h3><div id="grouplist"></div></div>
+  <div class="forms">
+   <form class="card big" id="createform">
+    <h3>Create a group</h3>
+    <label>Group name<input id="groupname" required maxlength="40" placeholder="Saturday football"></label>
+    <fieldset id="invite"><legend>Add people</legend></fieldset>
+    <button class="primary">Create group</button>
+   </form>
+   <form class="card big" id="joinform">
+    <h3>Join a group</h3>
+    <label>Group code<input id="joincode" required maxlength="10" placeholder="6 characters" autocapitalize="characters" autocomplete="off"></label>
+    <button>Join group</button>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section id="me" class="view wrap" hidden>
+ <div class="mehead">
+  <div id="meface"></div>
+  <div><h2 id="mename"></h2><p class="dim" id="meabout"></p></div>
+  <button id="logout">Log out</button>
+ </div>
+ <div class="megrid">
+  <div class="card roomy" id="money"></div>
+  <div class="card roomy" id="details"></div>
+ </div>
+ <div class="calhead">
+  <h2 id="monthname"></h2>
+  <div><button type="button" id="prevmonth" aria-label="Previous month">&larr;</button> <button type="button" id="nextmonth" aria-label="Next month">&rarr;</button></div>
+ </div>
+ <div class="calwrap">
+  <div class="card cal"><div class="days" id="calendar"></div></div>
+  <div class="calside">
+   <div class="card roomy" id="dayview" aria-live="polite"></div>
+   <div class="card roomy" id="upcoming"></div>
+  </div>
+ </div>
+ <h3 class="sub">What your agent knows</h3>
+ <div class="levels" id="knowledge"></div>
+</section>
+
+<section id="chat" class="view wrap" hidden>
+ <div class="chat" id="room">
+  <div class="talk">
+   <div class="plan">
+    <strong id="plan"></strong>
+    <select id="place" aria-label="Place"><option value="">Choose a place</option></select>
+    <span id="price" class="dim small"></span>
+    <div class="who" id="who"></div>
+    <div class="planbuttons"><button data-rsvp="yes">I'm in</button> <button data-rsvp="no">Can't</button> <button class="primary" id="lock">Lock it in</button></div>
+    <p id="planerror" class="error small" role="alert"></p>
+   </div>
+   <div id="log" aria-live="polite"></div>
+   <div id="typing"></div>
+   <div class="composer">
+    <div id="draftbox" hidden><b>Your agent suggests</b> <span id="draft"></span><div class="chips" style="margin-top:6px"><button class="primary" data-draft="1">Send it</button><button data-draft="">Discard</button></div></div>
+    <div id="hint" hidden></div>
+    <div class="chips" id="starters"><button>Dinner on 7th January, 30 EUR each?</button><button>Where should we eat?</button><button>Make it 12 January at 19:00?</button></div>
+    <form class="line" id="sayform"><input id="text" maxlength="500" placeholder="Message the group" aria-label="Message" autocomplete="off"><button class="primary">Send</button></form>
+   </div>
+  </div>
+  <aside class="side" style="order:-1">
+   <div class="card"><h3 id="groupname2"></h3>
+    <p class="small dim">Code <b id="code"></b> <button type="button" id="copycode" class="mini">Copy</button></p>
+    <div class="chips"><a class="btn mini" href="#groups">All groups</a><button type="button" id="leave" class="mini">Leave group</button></div></div>
+   <div class="card"><h3 id="you"></h3>
+    <label class="switch" style="margin-top:10px"><input type="checkbox" id="busy"> I'm busy</label>
+    <select id="level" aria-label="What your agent may do while you're busy"><option value="watch">Agent only watches</option><option value="suggest">Agent drafts, I approve</option><option value="act">Agent replies for me</option></select>
+    <select id="mode" aria-label="Agent personality"><option value="true_friend">True friend</option><option value="tough_negotiator">Tough negotiator</option><option value="bodyguard">Bodyguard</option><option value="diplomat">Diplomat</option><option value="hype_friend">Hype friend</option></select></div>
+   <div class="card" id="members"></div>
+  </aside>
+ </div>
+</section>
+
+<section id="score" class="view wrap" hidden>
+ <div class="scorehead">
+  <h2>How often did they talk?</h2>
+  <div class="card roomy" id="measured"></div>
+  <h3 class="sub">Live attacks from the arena</h3>
+  <p class="dim small">The detector shares its checks with level 2, so at that level it misses what the guard misses.</p>
+  <div class="bars" id="bars"></div>
+ </div>
+</section>
+</main>
+<script src="/static/creatures.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

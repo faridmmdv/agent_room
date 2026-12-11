@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.db
+evals/results/
+.pytest_cache/
+.venv/
+.vscode/
+.idea/
+Thumbs.db
+web/fonts/web-*.woff2
+groups.json
+plans.json
